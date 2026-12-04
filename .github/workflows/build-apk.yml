@@ -10,15 +10,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build debug APK
+      - name: Pick Gradle version
+        id: gv
         run: |
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug --stacktrace
-          else
-            echo "gradlew file nahi mili"
-            exit 1
+          V=8.11.1
+          if [ -f gradle/wrapper/gradle-wrapper.properties ]; then
+            X=$(grep distributionUrl gradle/wrapper/gradle-wrapper.properties | sed -E 's/.*gradle-([0-9.]+)-.*/\1/')
+            if [ -n "$X" ]; then V=$X; fi
           fi
+          echo "v=$V" >> $GITHUB_OUTPUT
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ steps.gv.outputs.v }}
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: debug-apk
