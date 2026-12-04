@@ -1,0 +1,6 @@
+{
+  "name": "RTXBATTLE",
+  "description": "Esports tournament platform with automated match result publishing, atomic winner coin payouts, player wallet ledger, and admin coin & result management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

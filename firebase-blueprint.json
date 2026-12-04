@@ -1,0 +1,612 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player or admin profile with real-time coin wallet balance and match statistics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "gamerTag": {
+          "type": "string",
+          "description": "Competitive esports handle."
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified account email address."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL."
+        },
+        "coinBalance": {
+          "type": "integer",
+          "description": "Current spendable RTXBATTLE coin balance."
+        },
+        "totalEarnedCoins": {
+          "type": "integer",
+          "description": "Cumulative winning coins earned across matches."
+        },
+        "wins": {
+          "type": "integer",
+          "description": "Total matches won."
+        },
+        "losses": {
+          "type": "integer",
+          "description": "Total matches lost."
+        },
+        "matchesPlayed": {
+          "type": "integer",
+          "description": "Total tournaments or matches joined."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["PLAYER", "ADMIN"],
+          "description": "User role for UI and administrative features."
+        },
+        "lastPayoutMatchId": {
+          "type": "string",
+          "description": "Most recent match ID credited via atomic winner payout."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile or balance update (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "gamerTag",
+        "email",
+        "coinBalance",
+        "totalEarnedCoins",
+        "wins",
+        "losses",
+        "matchesPlayed",
+        "role",
+        "lastPayoutMatchId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Scheduled or active RTXBATTLE esports tournament.",
+      "type": "object",
+      "properties": {
+        "publicListing": {
+          "type": "boolean",
+          "description": "True only when published by Admin; unpublished drafts are hidden from players."
+        },
+        "title": {
+          "type": "string",
+          "description": "Tournament title."
+        },
+        "gameTitle": {
+          "type": "string",
+          "description": "Esports title (e.g., BGMI, COD Mobile, Valorant)."
+        },
+        "format": {
+          "type": "string",
+          "description": "Tournament mode label."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["Solo", "Clash Squad", "1v1 Lone Wolf", "Duo", "Squad"],
+          "description": "Competitive tournament mode."
+        },
+        "selectedMaps": {
+          "type": "array",
+          "description": "Ordered list of up to 5 Free Fire MAX maps (Solara, Bermuda, NexTerra, Purgatory, Kalahari)."
+        },
+        "mapConfigs": {
+          "type": "array",
+          "description": "Ordered map configurations with Room ID, Password, and per-map player results."
+        },
+        "leaderboard": {
+          "type": "array",
+          "description": "Combined multi-map leaderboard with rank, total points, and calculated coin rewards."
+        },
+        "resultsPublished": {
+          "type": "boolean",
+          "description": "True once Admin publishes final tournament results."
+        },
+        "resultsPublishedAtMillis": {
+          "type": "integer",
+          "description": "Epoch millis when final results were published."
+        },
+        "rewardDistributionStatus": {
+          "type": "string",
+          "enum": ["NOT_STARTED", "IN_PROGRESS", "VERIFIED_COMPLETED"],
+          "description": "Atomic coin payout and verification status."
+        },
+        "paidWinnerUids": {
+          "type": "array",
+          "description": "Winner UIDs whose coin payouts have been verified."
+        },
+        "rewardVerifiedAtMillis": {
+          "type": "integer",
+          "description": "Epoch millis when all winner transactions were verified."
+        },
+        "participantNames": {
+          "type": "object",
+          "description": "Map of registered participant UID to display name."
+        },
+        "entryFeeCoins": {
+          "type": "integer",
+          "description": "Entry fee in coins."
+        },
+        "prizePoolCoins": {
+          "type": "integer",
+          "description": "Winner coin prize pool."
+        },
+        "maxPlayers": {
+          "type": "integer",
+          "description": "Maximum allowed participants."
+        },
+        "registeredCount": {
+          "type": "integer",
+          "description": "Current number of registered players."
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Bounded list of joined participant UIDs."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "LIVE", "COMPLETED"],
+          "description": "Tournament lifecycle status."
+        },
+        "autoPublishSeconds": {
+          "type": "integer",
+          "description": "Seconds after match end before automatic result publication (<= 60)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of the creator."
+        },
+        "startsAtMillis": {
+          "type": "integer",
+          "description": "Scheduled start epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "publicListing",
+        "title",
+        "gameTitle",
+        "format",
+        "entryFeeCoins",
+        "prizePoolCoins",
+        "maxPlayers",
+        "registeredCount",
+        "participantUids",
+        "status",
+        "autoPublishSeconds",
+        "createdByUid",
+        "startsAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TournamentMatch": {
+      "title": "TournamentMatch",
+      "description": "Individual tournament match tracking scores, automatic result timer, atomic payout state, and admin verification.",
+      "type": "object",
+      "properties": {
+        "publicListing": {
+          "type": "boolean",
+          "description": "True when match is visible in tournament brackets."
+        },
+        "tournamentId": {
+          "type": "string",
+          "description": "Parent tournament ID."
+        },
+        "tournamentTitle": {
+          "type": "string",
+          "description": "Parent tournament display title."
+        },
+        "gameTitle": {
+          "type": "string",
+          "description": "Game title."
+        },
+        "roundName": {
+          "type": "string",
+          "description": "Bracket round label."
+        },
+        "player1Uid": {
+          "type": "string",
+          "description": "Player 1 UID."
+        },
+        "player1Name": {
+          "type": "string",
+          "description": "Player 1 display name."
+        },
+        "player2Uid": {
+          "type": "string",
+          "description": "Player 2 UID."
+        },
+        "player2Name": {
+          "type": "string",
+          "description": "Player 2 display name."
+        },
+        "player1Score": {
+          "type": "integer",
+          "description": "Final or current score for Player 1."
+        },
+        "player2Score": {
+          "type": "integer",
+          "description": "Final or current score for Player 2."
+        },
+        "entryFeeCoins": {
+          "type": "integer",
+          "description": "Match entry fee."
+        },
+        "prizeCoins": {
+          "type": "integer",
+          "description": "Winner coin reward."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SCHEDULED", "LIVE", "ENDED_PENDING_RESULT", "RESULT_PUBLISHED", "VERIFIED"],
+          "description": "Match progression and result publication state."
+        },
+        "winnerUid": {
+          "type": "string",
+          "description": "Winning player UID."
+        },
+        "winnerName": {
+          "type": "string",
+          "description": "Winning player display name."
+        },
+        "endedAtMillis": {
+          "type": "integer",
+          "description": "Epoch millis when the match ended."
+        },
+        "autoPublishAtMillis": {
+          "type": "integer",
+          "description": "Epoch millis when results auto-publish (within 60s of match end)."
+        },
+        "autoPublishDelaySeconds": {
+          "type": "integer",
+          "description": "Configured delay in seconds (5..60)."
+        },
+        "payoutProcessed": {
+          "type": "boolean",
+          "description": "Idempotency flag confirming winning coins were transferred."
+        },
+        "payoutTransactionId": {
+          "type": "string",
+          "description": "Deterministic coinTransactions document ID for payout."
+        },
+        "paidWinnerUid": {
+          "type": "string",
+          "description": "UID that received the coin payout."
+        },
+        "paidCoins": {
+          "type": "integer",
+          "description": "Exact coin amount transferred for this match."
+        },
+        "payoutVersion": {
+          "type": "integer",
+          "description": "Monotonic version incremented if admin corrects a published payout."
+        },
+        "verifiedByAdminUid": {
+          "type": "string",
+          "description": "UID of admin who verified or corrected results."
+        },
+        "correctionNote": {
+          "type": "string",
+          "description": "Audit note attached to admin verification or correction."
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when result was published."
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when admin verified/corrected result."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of match creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "publicListing",
+        "tournamentId",
+        "tournamentTitle",
+        "gameTitle",
+        "roundName",
+        "player1Uid",
+        "player1Name",
+        "player2Uid",
+        "player2Name",
+        "player1Score",
+        "player2Score",
+        "entryFeeCoins",
+        "prizeCoins",
+        "status",
+        "winnerUid",
+        "winnerName",
+        "endedAtMillis",
+        "autoPublishAtMillis",
+        "autoPublishDelaySeconds",
+        "payoutProcessed",
+        "payoutTransactionId",
+        "paidWinnerUid",
+        "paidCoins",
+        "payoutVersion",
+        "verifiedByAdminUid",
+        "correctionNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CoinTransaction": {
+      "title": "CoinTransaction",
+      "description": "Immutable ledger entry for every coin credit, debit, match win payout, and admin adjustment.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Affected player UID."
+        },
+        "userName": {
+          "type": "string",
+          "description": "Affected player name."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "WELCOME_BONUS",
+            "MATCH_WIN",
+            "TOURNAMENT_WIN",
+            "ENTRY_FEE",
+            "ADMIN_CREDIT",
+            "ADMIN_DEBIT",
+            "MATCH_CORRECTION_CREDIT",
+            "MATCH_CORRECTION_DEBIT"
+          ],
+          "description": "Ledger transaction category."
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["CREDIT", "DEBIT"],
+          "description": "Whether coins were added or deducted."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Positive coin amount."
+        },
+        "balanceAfter": {
+          "type": "integer",
+          "description": "Player coin balance immediately after this transaction."
+        },
+        "matchId": {
+          "type": "string",
+          "description": "Associated match ID if applicable."
+        },
+        "tournamentId": {
+          "type": "string",
+          "description": "Associated tournament ID if applicable."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Human-readable audit description."
+        },
+        "performedByUid": {
+          "type": "string",
+          "description": "UID of initiator or SYSTEM_AUTO_PAYOUT."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "description": "Unique key preventing duplicate reward payouts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of transaction."
+        }
+      },
+      "required": [
+        "userId",
+        "userName",
+        "type",
+        "direction",
+        "amount",
+        "balanceAfter",
+        "matchId",
+        "tournamentId",
+        "reason",
+        "performedByUid",
+        "idempotencyKey",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized RTXBATTLE administrator marker.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "Administrator UID."
+        },
+        "email": {
+          "type": "string",
+          "description": "Administrator email."
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["adminUid", "email", "grantedAt"]
+    },
+    "EsportsTournament": {
+      "title": "EsportsTournament",
+      "description": "Dedicated ESPORTS team match tournament separate from normal Solo/Duo/Squad/Clash Squad/Lone Wolf tournaments.",
+      "type": "object",
+      "properties": {
+        "tournamentName": {
+          "type": "string",
+          "description": "Name of the Esports tournament or series."
+        },
+        "team1Name": {
+          "type": "string",
+          "description": "First competing team name."
+        },
+        "team2Name": {
+          "type": "string",
+          "description": "Second competing team name."
+        },
+        "team1Logo": {
+          "type": "string",
+          "description": "Preset crest ID, HTTPS URL, or compressed image data URI for Team 1."
+        },
+        "team2Logo": {
+          "type": "string",
+          "description": "Preset crest ID, HTTPS URL, or compressed image data URI for Team 2."
+        },
+        "matchFormat": {
+          "type": "string",
+          "enum": ["BO1", "BO3", "BO5"],
+          "description": "Best-of series format."
+        },
+        "selectedMap": {
+          "type": "string",
+          "description": "Selected map name (e.g., Solara, Bermuda, NexTerra, Purgatory, Kalahari)."
+        },
+        "matchDate": {
+          "type": "string",
+          "description": "Scheduled match date."
+        },
+        "matchTime": {
+          "type": "string",
+          "description": "Scheduled match timing."
+        },
+        "entryDetails": {
+          "type": "string",
+          "description": "Team entry requirements or fee details."
+        },
+        "prizePool": {
+          "type": "string",
+          "description": "Esports tournament prize pool label."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["UPCOMING", "LIVE", "COMPLETED"],
+          "description": "Current Esports match status."
+        },
+        "team1Score": {
+          "type": "integer",
+          "description": "Final or live score for Team 1."
+        },
+        "team2Score": {
+          "type": "integer",
+          "description": "Final or live score for Team 2."
+        },
+        "winnerTeamName": {
+          "type": "string",
+          "description": "Official winner team name declared by Admin."
+        },
+        "resultsPublished": {
+          "type": "boolean",
+          "description": "True once Admin publishes final match results."
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of Admin creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "tournamentName",
+        "team1Name",
+        "team2Name",
+        "team1Logo",
+        "team2Logo",
+        "matchFormat",
+        "selectedMap",
+        "matchDate",
+        "matchTime",
+        "entryDetails",
+        "prizePool",
+        "status",
+        "team1Score",
+        "team2Score",
+        "winnerTeamName",
+        "resultsPublished",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player and admin profiles with real-time coin balances."
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "Esports tournaments open for registration or in progress."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/TournamentMatch" },
+      "description": "Tournament matches with automatic 1-minute result publication and atomic payout state."
+    },
+    "/coinTransactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/CoinTransaction" },
+      "description": "Immutable coin transaction audit ledger."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator lookup documents."
+    },
+    "/esportsTournaments/{esportsId}": {
+      "schema": { "$ref": "#/entities/EsportsTournament" },
+      "description": "Dedicated ESPORTS team tournament matchups managed by Admin."
+    }
+  }
+}
